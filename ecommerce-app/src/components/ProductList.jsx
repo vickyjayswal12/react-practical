@@ -8,6 +8,7 @@ const ProductList = ({ products, refreshProducts }) => {
   const [categories, setCategories] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [filteredProducts, setFilteredProducts] = useState(products);
+  const [editedProducts, setEditedProducts] = useState({});
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -35,22 +36,26 @@ const ProductList = ({ products, refreshProducts }) => {
     setFilteredProducts(temp);
   }, [search, categoryFilter, products]);
 
-  /* ---------- VIEW ---------- */
+  useEffect(() => {
+    const initialEdited = {};
+    products.forEach((p) => {
+      initialEdited[p.id] = { ...p };
+    });
+    setEditedProducts(initialEdited);
+  }, [products]);
+
   const handleView = async (id) => {
     const res = await axios.get(`https://fakestoreapi.com/products/${id}`);
     setSelectedProduct(res.data);
   };
 
-  /* ---------- UPDATE ---------- */
   const handleUpdate = async (product) => {
+    console.log("Updated product=>", product);
     try {
-      await axios.put(`https://fakestoreapi.com/products/${product.id}`, {
-        title: product.title + " (Updated)",
-        price: product.price,
-        description: product.description,
-        image: product.image,
-        category: product.category,
-      });
+      await axios.put(
+        `https://fakestoreapi.com/products/${product.id}`,
+        product
+      );
 
       alert("Product updated successfully!");
       refreshProducts();
@@ -61,6 +66,7 @@ const ProductList = ({ products, refreshProducts }) => {
 
   const handleDelete = async (product) => {
     try {
+      console.log("deleting product =>", product);
       await axios.delete(`https://fakestoreapi.com/products/${product.id}`);
 
       alert("Product deleted!");
@@ -72,7 +78,6 @@ const ProductList = ({ products, refreshProducts }) => {
 
   return (
     <>
-      {/* SEARCH + FILTER */}
       <div className="d-flex mb-3">
         <input
           className="form-control me-2"
@@ -97,18 +102,71 @@ const ProductList = ({ products, refreshProducts }) => {
       <table className="table table-bordered">
         <thead>
           <tr>
-            <th>Title</th>
-            <th>Price</th>
-            <th>Category</th>
-            <th>Action</th>
+            <th style={{ width: "50%" }}>Title</th>
+            <th style={{ width: "10%" }}>Price</th>
+            <th style={{ width: "15%" }}>Category</th>
+            <th style={{ width: "25%" }}>Action</th>
           </tr>
         </thead>
         <tbody>
           {filteredProducts.map((p) => (
             <tr key={p.id}>
-              <td>{p.title}</td>
-              <td>${p.price}</td>
-              <td>{p.category}</td>
+              <td>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={editedProducts[p.id]?.title || p.title}
+                  onChange={(e) =>
+                    setEditedProducts({
+                      ...editedProducts,
+                      [p.id]: {
+                        ...editedProducts[p.id],
+                        title: e.target.value,
+                      },
+                    })
+                  }
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  step="0.01"
+                  className="form-control"
+                  value={editedProducts[p.id]?.price || p.price}
+                  onChange={(e) =>
+                    setEditedProducts({
+                      ...editedProducts,
+                      [p.id]: {
+                        ...editedProducts[p.id],
+                        price: parseFloat(e.target.value) || 0,
+                      },
+                    })
+                  }
+                />
+              </td>
+              <td>
+                <select
+                  className="form-select"
+                  value={editedProducts[p.id]?.category || p.category}
+                  onChange={(e) =>
+                    setEditedProducts({
+                      ...editedProducts,
+                      [p.id]: {
+                        ...editedProducts[p.id],
+                        category: e.target.value,
+                      },
+                    })
+                  }
+                >
+                  {categories
+                    .filter((cat) => cat !== "all")
+                    .map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                </select>
+              </td>
               <td>
                 <button
                   className="btn btn-info btn-sm me-2"
@@ -118,7 +176,10 @@ const ProductList = ({ products, refreshProducts }) => {
                 </button>
                 <button
                   className="btn btn-warning btn-sm me-2"
-                  onClick={() => handleUpdate(p)}
+                  onClick={() => {
+                    console.log(editedProducts[p.id]);
+                    handleUpdate(editedProducts[p.id]);
+                  }}
                 >
                   Update
                 </button>

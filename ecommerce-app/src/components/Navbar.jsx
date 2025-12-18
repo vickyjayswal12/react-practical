@@ -17,11 +17,16 @@ const Navbar = () => {
       </Link>
 
       {isLoggedIn() ? (
-        <div className="text-white">
-          Welcome, {user.username}
-          <button onClick={handleLogout} className="btn btn-danger ms-3">
-            Logout
-          </button>
+        <div className="d-flex align-items-center">
+          <Link className="btn btn-outline-light me-3" to="/products">
+            Products
+          </Link>
+          <div className="text-white">
+            Welcome, {user.username}
+            <button onClick={handleLogout} className="btn btn-danger ms-3">
+              Logout
+            </button>
+          </div>
         </div>
       ) : (
         <div>
